@@ -14,6 +14,12 @@ static const char* kGoveeRlKeys[] = {
 };
 static const int kGoveeRlKeyCount = sizeof(kGoveeRlKeys) / sizeof(kGoveeRlKeys[0]);
 
+// Govee's cloud proxies /device/state through to the physical thermometer and
+// routinely takes 6-8s to answer during evening peak hours; the 5s default
+// turned every fetch into a guaranteed timeout (red tile). Runs in netTask, so
+// the longer wait doesn't block the UI.
+static const int kGoveeTimeoutMs = 12000;
+
 // Park all Govee requests until the server's reset deadline; jitter
 // desynchronizes boards sharing one API key (a shared 429 hands every board
 // the same reset epoch, so they'd resume in one burst without it).
@@ -96,7 +102,7 @@ bool fetchGoveeDevices() {
   // Govee's Open API is Amazon-signed (Amazon Root CA 1 is in the global store).
   NetworkClientSecure sec;
   HTTPClient http;
-  http.setTimeout(5000);
+  http.setTimeout(kGoveeTimeoutMs);
   http.collectHeaders(kGoveeRlKeys, kGoveeRlKeyCount);
   const char* devHdrs[] = { "Govee-API-Key", g_goveeKey.c_str(), nullptr };
   int code = httpsRequestRetry(http, sec, "https://openapi.api.govee.com/router/api/v1/user/devices",
@@ -153,7 +159,7 @@ bool fetchGoveeTemp() {
   // Verified TLS via the global trust store (Amazon Root CA 1).
   NetworkClientSecure sec;
   HTTPClient http;
-  http.setTimeout(5000);
+  http.setTimeout(kGoveeTimeoutMs);
   http.collectHeaders(kGoveeRlKeys, kGoveeRlKeyCount);
   const char* tempHdrs[] = { "Govee-API-Key", g_goveeKey.c_str(), "Content-Type", "application/json", nullptr };
   int code = httpsRequestRetry(http, sec, "https://openapi.api.govee.com/router/api/v1/device/state",
