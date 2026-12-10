@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.11.1](https://github.com/improving-minnesota/cyd-horizon/compare/v3.11.0...v3.11.1) (2026-12-10)
+
+
+### Bug Fixes
+
+* raise Govee API timeout to 12s for evening peak latency ([#191](https://github.com/improving-minnesota/cyd-horizon/issues/191)) ([c7ae450](https://github.com/improving-minnesota/cyd-horizon/commit/c7ae450fe45362c06a899a8181b4ce699d0f60c0))
+
 ## [3.11.0](https://github.com/improving-minnesota/cyd-horizon/compare/v3.10.5...v3.11.0) (2026-10-30)
 
 
